@@ -1,168 +1,119 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
 export default function Signup() {
-  const navigate = useNavigate()
-  const { signup } = useAuth()
-
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
+  const { signup } = useAuth()
 
-  async function handleSubmit(event: React.FormEvent) {
-    event.preventDefault()
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
     setError('')
 
-    if (password.length < 6) {
-      setError('Password must contain at least 6 characters.')
-      return
-    }
-
-    if (password !== confirm) {
-      setError('Passwords do not match.')
+    if (password !== confirmPassword) {
+      setError('Passwords do not match')
       return
     }
 
     setLoading(true)
 
     try {
-      const success = await signup(
-        name.trim(),
-        email.trim(),
-        password,
-      )
-
-      if (!success) {
-        setError(
-          'Unable to create your account. The email may already be registered.',
-        )
-        return
+      const success = await signup(name, email, password)
+      if (success) {
+        navigate('/onboarding')
+      } else {
+        setError('Failed to create account. Please try again.')
       }
-
-      navigate('/onboarding')
+    } catch (err) {
+      setError('An error occurred. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#09090b] px-5 py-10">
-      <div className="w-full max-w-md">
-        <Link
-          to="/"
-          className="mb-10 inline-flex items-center gap-2 text-xs text-zinc-600 hover:text-zinc-300"
-        >
-          <ArrowLeft size={14} />
-          CampusOne
-        </Link>
-
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6 md:p-8">
-          <div className="mb-8">
-            <p className="text-xs uppercase tracking-[0.14em] text-zinc-600">
-              Get started
-            </p>
-
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">
-              Create your CampusOne account
-            </h1>
-
-            <p className="mt-2 text-sm text-zinc-600">
-              We'll personalize your experience around your campus.
-            </p>
+    <div className="min-h-screen bg-gradient-to-b from-[#09090b] to-[#0c0c0f] text-white">
+      <div className="flex items-center justify-center min-h-screen px-4">
+        <div className="w-full max-w-md rounded-lg border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+          <div className="mb-8 text-center">
+            <h1 className="text-2xl font-bold">Sign Up</h1>
+            <p className="mt-2 text-sm text-zinc-400">Create your CampusOne account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <Field
-              label="Full name"
-              value={name}
-              onChange={setName}
-              placeholder="Your full name"
-            />
+            <div>
+              <label className="block text-sm font-medium mb-2">Full Name</label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white outline-none focus:border-white/20 transition"
+                placeholder="John Doe"
+                required
+              />
+            </div>
 
-            <Field
-              label="Email"
-              type="email"
-              value={email}
-              onChange={setEmail}
-              placeholder="you@example.com"
-            />
+            <div>
+              <label className="block text-sm font-medium mb-2">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white outline-none focus:border-white/20 transition"
+                placeholder="your@email.com"
+                required
+              />
+            </div>
 
-            <Field
-              label="Password"
-              type="password"
-              value={password}
-              onChange={setPassword}
-              placeholder="At least 6 characters"
-            />
+            <div>
+              <label className="block text-sm font-medium mb-2">Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white outline-none focus:border-white/20 transition"
+                placeholder="••••••••"
+                required
+              />
+            </div>
 
-            <Field
-              label="Confirm password"
-              type="password"
-              value={confirm}
-              onChange={setConfirm}
-              placeholder="Repeat your password"
-            />
+            <div>
+              <label className="block text-sm font-medium mb-2">Confirm Password</label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-white outline-none focus:border-white/20 transition"
+                placeholder="••••••••"
+                required
+              />
+            </div>
 
-            {error && (
-              <div className="rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-xs text-red-400">
-                {error}
-              </div>
-            )}
+            {error && <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-4 py-2 text-sm text-red-400">{error}</div>}
 
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-semibold text-black hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg bg-white py-2 font-semibold text-black hover:bg-zinc-200 transition disabled:opacity-50"
             >
-              {loading ? 'Creating account...' : 'Continue'}
-              {!loading && <ArrowRight size={16} />}
+              {loading ? 'Creating account...' : 'Sign Up'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-zinc-600">
+          <p className="mt-6 text-center text-sm text-zinc-400">
             Already have an account?{' '}
-            <Link to="/login" className="text-zinc-300 hover:text-white">
-              Log in
+            <Link to="/login" className="text-white hover:underline">
+              Login
             </Link>
           </p>
         </div>
       </div>
     </div>
-  )
-}
-
-function Field({
-  label,
-  type = 'text',
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string
-  type?: string
-  value: string
-  onChange: (value: string) => void
-  placeholder: string
-}) {
-  return (
-    <label className="block">
-      <span className="mb-2 block text-xs font-medium text-zinc-400">
-        {label}
-      </span>
-
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        required
-        className="h-11 w-full rounded-xl border border-white/[0.08] bg-black/20 px-3.5 text-sm text-zinc-200 outline-none placeholder:text-zinc-700 focus:border-white/[0.18]"
-      />
-    </label>
   )
 }
